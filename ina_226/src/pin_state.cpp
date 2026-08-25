@@ -44,9 +44,5 @@ int checkStateSwap() {
     trigger_state_raspberry_last = trigger_state_raspberry_now;
     trigger_state_debian_last    = trigger_state_debian_now;
     
-    if (swap_debian && swap_raspberry) {
-        Serial.printf("Double swap detected\n");
-    }
-    
-    return swap_raspberry || swap_debian;
+    return swap_raspberry + swap_debian;
 }

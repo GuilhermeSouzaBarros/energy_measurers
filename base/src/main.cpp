@@ -41,17 +41,19 @@ void taskWriter(void *parameter) {
     while (true) {
         if (output_can_flush[output_next_flush]) {
             unsigned int to_flush = sizeof(outputData) * output_to_flush[output_next_flush];
-            if (to_flush > 0) {    
+            if (to_flush > 0) {     
+                digitalWrite(LED_PIN, HIGH);
                 // Serial.printf("Would flush %d\n", to_flush);
                 Serial.write((char *)(&output[output_next_flush]), to_flush);
                 Serial.flush();
+                digitalWrite(LED_PIN, LOW);
             }
             output_can_flush[output_next_flush] = 0;
             output_to_flush[output_next_flush] = 0;
             output_can_write[output_next_flush] = 1;
             output_next_flush = !output_next_flush;
         }
-        vTaskDelay(1 / portTICK_PERIOD_MS);
+        vTaskDelay(1); //  / portTICK_PERIOD_MS
     }
 }
 
@@ -165,7 +167,8 @@ void loop() {
         return;
     }
 
-    if (checkStateSwap()) send_state_swap();
+    int swaps = checkStateSwap();
+    for (int i = 0; i < swaps; i++) send_state_swap();
 
     // Se está medindo, faz leituras contínuas
     if (state) {

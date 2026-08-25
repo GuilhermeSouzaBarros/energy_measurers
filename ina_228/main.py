@@ -2,7 +2,7 @@ from python_modules.reader import read_from_esp32
 
 from sys import argv
 
-SERIAL_PORT = '/dev/ttyACM0'
+SERIAL_PORT = '/dev/ttyACM1'
 BAUD_RATE = 460800
 
 connection_speed = (

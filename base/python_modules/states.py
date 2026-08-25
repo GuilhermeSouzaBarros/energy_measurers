@@ -69,8 +69,7 @@ class StateWriter:
             if (self.index[-i] >= len(self.structure[-i][1])):
                 self.index[-i] = 0
                 i += 1
-                if i > len(self.structure):
-                    return False
+                if i > len(self.structure): return False
             else:
                 self.cur_path = self.path_folder
                 for s, path_mid in enumerate(self.structure[:-1]):
@@ -156,7 +155,7 @@ class StateWriter:
                 overflow_ms = self.overflows*(2**16)
                 self.last_measurement_time = data[0]
                 new_time = data[0] + overflow_ms
-                line_to_write = struct.pack("<if"), int(new_time), self.measurement_formater(data[1])
+                line_to_write = struct.pack("<if", int(new_time), self.measurement_formater(data[1]))
                 measurement_count += 1
                 
                 self.write(line_to_write)
@@ -192,15 +191,18 @@ class StateWriter:
             # waiting for start of measurements
             if (self.index[-1] == 0): self.read_swap()
 
-            for i, struct in enumerate(self.structure):
-                print(struct[1][self.index[i]], end=" / ")
-            print("", end="", flush=True)
+            #print(("  " * (len(self.structure) - 1)) + self.structure[-1][1][self.index[-1]], end=": ")
             
             self.can_write = True
             self.read_measurement()
 
-            time_delta = (self.time_last - self.time_first) / 1000000
-            print(f"({((self.total_measurements - 1)/time_delta):.2f}/s)")
+            time_delta = None
+            try:    time_delta = (self.time_last - self.time_first) / 1000000
+            except: print(f"(NULL)")
+            if time_delta is not None:
+                try:    print(f"({((self.total_measurements - 1)/time_delta):.2f}/s)")
+                except: print(f"(INF)")
+
         print()
         
 def error_handling(error_bytes:bytes):

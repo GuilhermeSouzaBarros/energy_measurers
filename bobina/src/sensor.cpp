@@ -18,7 +18,7 @@ void printSensorTitle() {
 }
 
 int sensorMeasurementIntervalUS() {
-    return 125;
+    return 100;
 }
 
 int sensorMeasurementsPerSecond() {
