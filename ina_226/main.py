@@ -25,10 +25,16 @@ if __name__ == "__main__":
         print("e.g.: python3 main.py whisper 100 overwrite")
         exit()
 
+    models = None
     if argv[1] == "whisper":
         models = ("tiny", "base", "small", "medium", "large", "turbo")
     elif argv[1] == "yolo":
         models = ("yolov8n", "yolov8s", "yolov8m", "yolov8l", "yolov8x")
+    elif argv[1] == "stress":
+        structure = (
+            ("cores", [f"{x}" for x in range(0, 9)]),
+            ("stress", ["test"])
+        )
     else:
         print(f"Models {argv[1]} not available")
         exit()
@@ -39,12 +45,13 @@ if __name__ == "__main__":
         print(f"Could not convert {argv[2]} to integer\n")
         exit()
 
-    structure = (
-        ("connection",  connection_speed),
-        ("models",      models),
-        ("inferences",  [f"{x}" for x in range(1, inferences_num + 1)]),
-        ("states",      states)
-    )
+    if models:
+        structure = (
+            ("connection",  connection_speed),
+            ("models",      models),
+            ("inferences",  [f"{x}" for x in range(1, inferences_num + 1)]),
+            ("states",      states)
+        )
 
     measurement_header   = "Power (W)"
     measurement_formater = lambda x: float(x/100)
