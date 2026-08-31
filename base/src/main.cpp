@@ -134,7 +134,7 @@ void output_buffer_increment() {
     output_can_flush[output_buffer_index] = 1;
     output_buffer_index = !output_buffer_index;
     while (!output_can_write[output_buffer_index]) {
-        delayMicroseconds(500);
+        delayMicroseconds(measurement_interval_us);
     }
 }
 
@@ -152,7 +152,7 @@ void send_state_swap() {
     state++;
     
     if (state == 1) next_measurement = micros();
-    if (state > states_num) {
+    else if (state > states_num) {
         measurement_count++;
         state = 0;
     }
@@ -180,10 +180,8 @@ void loop() {
         
         output_current->time = time_now & 0xFFFF;
         if (
-            (*((char*)&output_current->time)       == 's' &&
-             *(((char*)&output_current->time) + 1) == 'w') ||
-            (*((char*)&output_current->time)       == 'e' &&
-             *(((char*)&output_current->time) + 1) == 'n')
+            (*output_current->time & 0xF000)  == 's' &&
+            (*output_current->time & 0x0F00)  == 'w'
         ) {
             output_current->time++;
         }
