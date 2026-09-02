@@ -6,8 +6,12 @@
 #include <soc/sens_reg.h>
 #include <soc/sens_struct.h>
 
-#define ADC_PIN 34 // Pin 34 -> ADC1_CHANNEL_5
-#define ADC_CHANNEL ADC1_CHANNEL_5
+#include "driver/adc.h"
+#include "hal/adc_types.h"
+#include "soc/adc_channel.h"
+
+#define ADC_PIN 34 // Pin 34 -> ADC1_CHANNEL_6
+#define ADC_CHANNEL ADC1_CHANNEL_6
 
 const float referenceVoltage = 3.3; // ESP32 logic voltage
 
@@ -24,7 +28,7 @@ void printSensorTitle() {
 }
 
 int sensorMeasurementIntervalUS() {
-    return 10;
+    return 14;
 }
 
 int sensorMeasurementsPerSecond() {
@@ -42,11 +46,5 @@ float getMeasurement() {
     SENS.sar_meas_start1.meas1_start_sar = 1;
     while (SENS.sar_meas_start1.meas1_done_sar == 0);
     adc_value = SENS.sar_meas_start1.meas1_data_sar;
-    float voltageAtPin = (adcValue / 4095.0f) * referenceVoltage;
-    
-    // Not placing this here because tension is an unsigned int
-    // the offset is made at the processer
-    // float inputVoltage = voltageAtPin - 1.65f;
-    
-    return voltageAtPin * 256;
+    return adc_value >> 4;
 }

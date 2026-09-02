@@ -3,7 +3,7 @@ from python_modules.reader import read_from_esp32
 from sys import argv
 
 SERIAL_PORT = '/dev/ttyACM0'
-BAUD_RATE = 460800
+BAUD_RATE = 921600
 
 connection_speed = (
     "banda_larga", "2g", "3g", "4g", "5g"
@@ -54,7 +54,7 @@ if __name__ == "__main__":
         )
 
     measurement_header   = "Tension (V)"
-    measurement_formater = lambda x: float(x/256 - 1.65)
+    measurement_formater = lambda x: float(x/255 * 3.3)
 
     if argv[3] == "overwrite":
         overwrite = True

@@ -3,7 +3,7 @@ from python_modules.reader import read_from_esp32
 from sys import argv
 
 SERIAL_PORT = '/dev/ttyACM1'
-BAUD_RATE = 460800
+BAUD_RATE = 921600
 
 connection_speed = (
     "banda_larga", "2g", "3g", "4g", "5g"

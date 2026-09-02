@@ -51,15 +51,31 @@ class StateWriter:
         self.swap_string = b'swp'
         self.error_string = b'er'
         self.overflows = 0
+
         self.last_measurement_time = None
-        self.total_measurements = 1
+        self.total_measurements = 0
         self.time_first = None
         self.time_last = None
+
         self.max_measurements = max_measurements
 
     def __del__(self):
         if self.cur_file is not None: self.cur_file.close()
         self.queue_shutdown.set()
+
+    def next_model_setup(self, print_end=""):
+        time_delta = None
+        try:    time_delta = (self.time_last - self.time_first) / 1000000
+        except: print(f"(NULL)", end=print_end)
+        if time_delta is not None:
+            try:    print(f"({((self.total_measurements - 1)/time_delta):.2f}/s)", end=print_end)
+            except: print(f"(INF)", end=print_end)
+
+        self.overflows = 0
+        self.last_measurement_time = None
+        self.total_measurements = 0
+        self.time_first = None
+        self.time_last = None
     
     def next_file(self) -> bool:
         if self.cur_file is not None: self.cur_file.close()
@@ -74,6 +90,14 @@ class StateWriter:
                 self.cur_path = self.path_folder
                 for s, path_mid in enumerate(self.structure[:-1]):
                     self.cur_path += "/" + path_mid[1][self.index[s]]
+
+                if i > 1: self.next_model_setup()
+                    
+                for g in range(i, 1, -1):
+                    j = len(self.structure) - g
+                    print(f"\n{"  "*(j)}{self.structure[j][1][self.index[j]]}", end="")
+                    if   g == 2: print(":", end=" ")
+                    
                 os.makedirs(self.cur_path, exist_ok=True)
 
                 self.cur_path += "/" + self.structure[-1][1][self.index[-1]]
@@ -152,7 +176,7 @@ class StateWriter:
                 ):
                     self.overflows += 1
                 
-                overflow_ms = self.overflows*(2**16)
+                overflow_ms = self.overflows * (2**16)
                 self.last_measurement_time = data[0]
                 new_time = data[0] + overflow_ms
                 line_to_write = struct.pack("<if", int(new_time), self.measurement_formater(data[1]))
@@ -165,10 +189,8 @@ class StateWriter:
                 if measurement_count >= self.max_measurements and self.can_write:
                     print("Max measurement exceeded")
                     self.can_write = False
-                
-                    
 
-        print(f"{measurement_count} | ", end="", flush=True)
+        print(f"{measurement_count:6d} | ", end="", flush=True)
         self.total_measurements += measurement_count
 
 
@@ -181,29 +203,18 @@ class StateWriter:
     
     
     def read_measurements(self):
+        for i, s in enumerate(self.structure[:-1]):
+            print(f"\n{"  "*i}{s[1][0]}", end="")
+        print(":", end=" ", flush=True)
+
         while self.next_file():
-            self.overflows = 0
-            self.last_measurement_time = None
-            self.total_measurements = 1
-            self.time_first = None
-            self.time_last = None
-            
             # waiting for start of measurements
             if (self.index[-1] == 0): self.read_swap()
 
-            #print(("  " * (len(self.structure) - 1)) + self.structure[-1][1][self.index[-1]], end=": ")
-            
             self.can_write = True
             self.read_measurement()
 
-            time_delta = None
-            try:    time_delta = (self.time_last - self.time_first) / 1000000
-            except: print(f"(NULL)")
-            if time_delta is not None:
-                try:    print(f"({((self.total_measurements - 1)/time_delta):.2f}/s)")
-                except: print(f"(INF)")
-
-        print()
+        self.next_model_setup("\n")
         
 def error_handling(error_bytes:bytes):
     print(f"\n\nAn error ocurred in the esp32: {str(error_bytes)}", end=" ")

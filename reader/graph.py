@@ -1,5 +1,5 @@
 import os
-from byte_file_reader import read_byte_file
+from byte_file_reader import *
 import matplotlib.pyplot as pyplot
 import pandas
 import numpy
@@ -31,7 +31,7 @@ def plot_graph(
     if not folder_path.is_dir():
         print(str(folder_path), "is not a folder")
         exit()
-
+    print(folder_path)
     fig, ax1 = pyplot.subplots()
     ax2 = ax1.twinx()
     
@@ -42,7 +42,9 @@ def plot_graph(
     datas = []
     for i, path in enumerate(file_paths):
         file_path = folder_path.joinpath(path)
-        data = read_byte_file(file_path, measurement_str, time_str)
+        data = read_byte_file_bobina(file_path, measurement_str, time_str)
+        if (data[time_str][2] < data[time_str][0]):
+            print(data[time_str][:10], '\n', data[measurement_str][:10])
         if (len(data[time_str]) > 0):
             min_timestamp_cur = min(data[time_str])
             if min_timestamp_raw is None or min_timestamp_raw > min_timestamp_cur:
@@ -52,12 +54,13 @@ def plot_graph(
     datas_att = []
     i = 0
     for data in datas:
-        data[time_str] = (data[time_str] - min_timestamp_raw) / 1000000
+        data[time_str] = data[time_str] / 1000000
         if i > 0 and max(datas[i-1][time_str]) > min(data[time_str]):
             data[time_str] -= min(data[time_str])
             data[time_str] += max(datas[i-1][time_str])
             print("Time measurements are not ordered and have been adjusted")
             print("Check if the are no errors in measurement")
+            
         datas_att.append(pandas.DataFrame(data))
         i += 1
 
@@ -94,7 +97,7 @@ def plot_graph(
 
     # Configure labels and axis of power plot
     ax1.set_xlabel("Tempo (s)")
-    ax1.set_ylabel("Potência (W)", color="green")
+    ax1.set_ylabel(measurement_str, color="green")
     ax1.tick_params("y", colors="green")
     ax1.grid(True)
 
@@ -176,23 +179,23 @@ if __name__=="__main__":
 
                 for i, inference in enumerate(os.listdir("/".join(path))):
                     if i >= PLOT_LIMIT: break
-                    path.append(inference)
+                    path.append(str(i+1))
                     model_name = ("whisper_" if "yolo" not in model else "") + model
-                    try:
-                        plot_graph(
+                    #try:
+                    plot_graph(
                             path_measurement="/".join(path),
                             states=states,
                             measurement_str="Tension (V)",
                             measurement_label="Tension (V)",
                             measurement_unit="V",
                             title=f"Medições do modelo: {model_name}",
-                            plot_total_energy=False,
+                            plot_total_energy=True,
                             show=True,
                             path_save=f"graphs/{m_type}/",
                             fig_file_name=f"{model_name}_{i:02d}"
                         )
-                    except ValueError:
-                        print("empty state, skip")
+                    #except ValueError:
+                    #    print("empty state, skip")
 
                     path.pop()
                 path.pop()

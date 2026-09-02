@@ -19,7 +19,7 @@ typedef struct outputData {
 } outputData;
 #pragma pack(pop)
 
-#define TX_BUFFER_SIZE 1024 * 32
+#define TX_BUFFER_SIZE 1024 * 4
 #define OUTPUT_DATA_SIZE TX_BUFFER_SIZE / sizeof(outputData)
 // sizeof returns 8 during runtime with unsigned long as well
 
@@ -43,7 +43,7 @@ void taskWriter(void *parameter) {
             unsigned int to_flush = sizeof(outputData) * output_to_flush[output_next_flush];
             if (to_flush > 0) {     
                 digitalWrite(LED_PIN, HIGH);
-                // Serial.printf("Would flush %d\n", to_flush);
+                //Serial.printf("Would flush %d\n", to_flush);
                 Serial.write((char *)(&output[output_next_flush]), to_flush);
                 Serial.flush();
                 digitalWrite(LED_PIN, LOW);
@@ -63,7 +63,7 @@ int measurements_per_second, measurement_interval_us;
 void setup() {
     // Inicializa Serial
     Serial.setTxBufferSize(TX_BUFFER_SIZE);
-    Serial.begin(460800);
+    Serial.begin(921600);
     delay(2000);
     
     printSensorTitle();
@@ -180,13 +180,14 @@ void loop() {
         
         output_current->time = time_now & 0xFFFF;
         if (
-            (*output_current->time & 0xF000)  == 's' &&
-            (*output_current->time & 0x0F00)  == 'w'
+            *((char*)&output_current    ) == 's' &&
+            *((char*)&output_current + 1) == 'w'
         ) {
             output_current->time++;
         }
 
         output_current->power = getMeasurement();
+        
         next_measurement += measurement_interval_us;
         
         output_buffer_increment();
